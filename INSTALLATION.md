@@ -77,6 +77,22 @@ Antigravity's personal/global path is the one outlier here — it doesn't match 
 
 Any other tool implementing the same open standard (e.g. Codex CLI, GitHub Copilot) can be pointed at this repo the same way — check that tool's own documentation for its skills directory, then clone or submodule this repo into it.
 
+## Documentation server (optional, preferred)
+
+The skill reads the documentation and the CFDEM notes through the documentation server (`asx-docs`) when it is registered, and through its scripts when it is not.
+The server is shipped inside the documentation archive of the Aspherix installation and lands at `<install>/documentation/mcp/docs_mcp` when the solver unpacks the documentation (`aspherix -reinstall`).
+It needs only Python 3.7 or newer.
+Register it once per tool; for Claude Code:
+
+```
+claude mcp add asx-docs -- python3 <install>/documentation/mcp/docs_mcp
+```
+
+It finds the documentation next to itself, so no further settings are needed.
+To read another documentation directory (for example a developer build with `<product>/` below it), add `--docs <dir>` after the path; the server then reads only that directory.
+To forbid the fallback to the website, add `--no-online`.
+Start a new session after registering; the skill's tools appear as `mcp__asx-docs__<tool>`.
+
 ## Using alongside Aspherix Assistant
 
 For a coupled CFD-DEM case, install both this skill and [Aspherix Assistant](https://github.com/CFDEMproject/aspherix-assistant) the same way, side by side (e.g. `.claude/skills/cfdem-assistant` and `.claude/skills/aspherix-assistant`) — each tool's skill discovery picks up both automatically, no extra configuration needed to use them together.

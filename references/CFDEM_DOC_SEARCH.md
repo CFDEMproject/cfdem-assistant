@@ -3,7 +3,33 @@
 The CFDEM(R)/CFDEMcoupling documentation ([website](https://doc.aspherix-dem.com/coupling/), [index](https://doc.aspherix-dem.com/coupling/genindex.html)) is a static Sphinx + Read the Docs site, the same as the public Aspherix documentation — it's a sibling section of the same site (`coupling/` alongside `main/`, `solver/`, `gui/`, `calibration/`).
 The search strategy below mirrors Aspherix Assistant's own `DOC_SEARCH.md` exactly; only the base path differs.
 
-## Which documentation to read
+## With the documentation server
+
+When the documentation server (`asx-docs`, see `INSTALLATION.md`) is available, use its tools instead of the scripts; they read the same pages and say in every result which source was used.
+In Claude Code the tools are named `mcp__asx-docs__<tool>` when the server is registered under that name.
+
+| Task | Tool | Script it replaces |
+|---|---|---|
+| Which documentation is used, why a page cannot be read | `server_info` | the `# Using ...` line on stderr |
+| Find a page by keyword | `search query="..." product="coupling"` | `scripts/doc_index.py <filter>` (the inventory has no keyword index; `search` matches words in the page text, title hits first) |
+| List the pages of a product | `list_pages product="coupling"` | `scripts/doc_index.py` |
+| Section ids of a page | `get_page product="coupling" page="cfdemSimulate" list_sections=true` | `scripts/fetch_section.py <url> --list` |
+| One or more sections | `get_page product="coupling" page="cfdemSimulate" sections=["syntax"]` | `scripts/fetch_section.py <url> <id>` |
+| A whole page | `get_page product="coupling" page="cfdemSimulate"` | `scripts/fetch_section.py` for every id |
+| The AI notes | `get_ai_notes` | `scripts/ai_notes.py` |
+
+The page name is the same as below (`cfdemSimulate`, `forceModel_DiFeliceDrag`, `List_forceModels`), `.html` optional; the website URL of a page works as well.
+The text has code blocks in fences, formulas as their LaTeX source and table cells separated by `|`.
+
+Which documentation is read: the documentation the server was shipped with (the installed one), else the documentation of the installed Aspherix.
+If that is missing or lacks the page, the server falls back to the website and says so in a `notice`; on `get_page` and `get_ai_notes` pass `source="local"` to forbid that, or `source="online"` for the website only (`search` and `list_pages` read the local documentation only).
+The server started with `--docs <path>` reads only that directory; a source named by the user or in the project's `CLAUDE.md` counts as explicit, so ask the user to register the server that way (`INSTALLATION.md`).
+A page the licence withholds is a placeholder page (the `not-found` section), not an error; a page that is in no source is an error starting with `PAGE_NOT_FOUND`.
+`DOCS_SOURCE_UNRESOLVED` (no local documentation and no fallback): ask the user whether to use the **online docs**, pointing out that they show the latest release, or to register the server with a local documentation directory.
+
+The sections "Finding the right page" and "Page structure" below apply unchanged; the fetch strategies below are for the case without the server.
+
+## Which documentation to read (scripts)
 
 By default the scripts read the documentation of the **installed Aspherix**: `<install>/documentation/<product>/`, found relative to the `aspherix` binary on `PATH`; if there is no `aspherix` on `PATH`, the binary named by `$CFDEM_ASX_EXEC` (set by the CFDEM environment, see the notes of `environmentVars`) is used instead. It matches the installed version; the website always shows the latest release.
 `scripts/doc_index.py` and `scripts/fetch_section.py` say which source they use on stderr (`# Using ...`); mention it to the user when it matters.

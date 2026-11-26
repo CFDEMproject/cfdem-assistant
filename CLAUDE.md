@@ -22,6 +22,7 @@ Keep that division of responsibility — don't duplicate DEM-side rules here; li
 - `references/OPENFOAM.md` — links to *official* OpenFOAM documentation, used to verify specifics rather than to teach OpenFOAM from scratch.
   Deliberately thin: see "OpenFOAM content stays thin" below.
 - `references/commands/<name>.md` — per-command guidance for **OpenFOAM** utilities (`checkMesh`, `foamDictionary`, …), one file per command worth documenting beyond the public docs.
+- The documentation server (`asx-docs`, developed in the AspherixCFDEM repository under `documentation/mcp/`) is how the skill reads the documentation and the notes when it is registered; `SKILL.md` and `references/CFDEM_DOC_SEARCH.md` name its tools and map them to the scripts. The scripts stay as the fallback for installs without the server; do not remove them before the server ships with a release.
 - `scripts/ai_notes.py` — reads the CFDEM notes (hidden `AI-NOTE` HTML comments in the reference pages) from the installed documentation.
 
 ## CFDEM-tied content does not live here

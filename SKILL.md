@@ -31,17 +31,39 @@ If it reports being behind, tell the user how many commits and offer to pull —
 The notes on the CFDEM tools and models — rules every case must follow, the CFDEM environment, solver choice and gotchas, `couplingProperties`, model keywords, `cfdemSimulate`, and coupling-specific debugging strategies — live in the CFDEMcoupling repository, as `.. ai-note::` blocks in the reference pages (`documentation/coupling/src/`).
 In the built documentation they are HTML comments (`<!-- AI-NOTE ... -->`): not rendered in a browser, but in the page source of the installed documentation, so they match the installed version.
 They are deliberately not copied into this skill.
-Plain HTML-to-text readers and fetch tools drop comments, so read them with the script:
+Plain HTML-to-text readers and fetch tools drop comments, so read them with the documentation server or, without it, with the script.
+
+### With the documentation server (preferred)
+
+The documentation server (`asx-docs`, shipped in the installed documentation, see `INSTALLATION.md`) gives the tools `get_ai_notes`, `get_page`, `search`, `list_pages` and `server_info`.
+In Claude Code they are named `mcp__asx-docs__<tool>` when the server is registered under that name.
+Check that they are available before using the scripts below.
+
+```
+get_ai_notes                          # the notes of all pages (start here)
+get_ai_notes  pages=["cfdemSimulate"] # the notes of the named pages, .html optional
+```
+
+Call `get_ai_notes` without arguments once before touching any case: the first block (`Section_gettingStarted`) holds the rules every case must follow, the others are keyed by the page they belong to.
+`get_page` appends the notes of the page it reads, so a page read through it brings its notes along.
+Every result says where it comes from (`source`: `local` is the installed documentation, `online` is the website).
+When a result carries a `notice` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version.
+An error starting with `DOCS_SOURCE_UNRESOLVED` means the server cannot find the installed documentation (the solver unpacks it with `aspherix -reinstall`); ask the user as described in `references/CFDEM_DOC_SEARCH.md`.
+Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
+If `get_ai_notes` returns no notes, the install predates them: tell the user, and fall back to the reference pages below.
+
+### Without the documentation server
+
+The script reads the same notes from the installed documentation:
 
 ```
 scripts/ai_notes.py                  # the notes of all pages (start here)
 scripts/ai_notes.py cfdemSimulate    # the notes of the named pages, .html optional
 ```
 
-Run it without arguments once before touching any case: the first block (`Section_gettingStarted`) holds the rules every case must follow, the others are keyed by the page they belong to.
+Run it without arguments once before touching any case, as above.
 `scripts/fetch_section.py` appends the notes of the page it reads, so a page read through it brings its notes along.
 The script resolves the documentation like the other scripts (`--docs online|<path>`, exit code 3 = ask the user, see `references/CFDEM_DOC_SEARCH.md`); without page names it needs a local documentation directory (`online` has no page list).
-Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
 If it reports `AI_NOTES_NOT_FOUND`, the install predates the notes: tell the user, and fall back to the reference pages below.
 
 **Before running, compiling or inspecting anything, make sure the CFDEM environment is loaded**: `echo $CFDEM_PROJECT_DIR`; if empty, `source <install>/etc/bashrc` (`etc/zshrc` on zsh) of the CFDEMcoupling install.
@@ -51,7 +73,7 @@ Details are in the notes of `environmentVars`.
 ## CFDEM reference documentation
 
 The CFDEM(R)/CFDEMcoupling reference pages (syntax, keywords, defaults, model lists) are a Sphinx + Read the Docs site shared with the Aspherix documentation.
-`references/CFDEM_DOC_SEARCH.md` says how to find and fetch the right page from the installed documentation.
+`references/CFDEM_DOC_SEARCH.md` says how to find and fetch the right page from the installed documentation, with the documentation server or with the scripts.
 
 ## OpenFOAM baseline
 
