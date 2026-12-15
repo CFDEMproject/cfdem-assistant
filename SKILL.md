@@ -50,7 +50,8 @@ Every result says where it comes from (`source`: `local` is the installed docume
 When a result carries a `notice` or `notices` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version.
 An error starting with `DOCS_SOURCE_UNRESOLVED` means the server cannot find the installed documentation (the solver unpacks it with `aspherix -reinstall`); ask the user as described in `references/CFDEM_DOC_SEARCH.md`.
 Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
-If `get_ai_notes` returns no notes, the install predates them: tell the user, and fall back to the reference pages below.
+If `get_ai_notes` returns no notes for any page, the install predates them: tell the user, and fall back to the reference pages below. If only a page you named has none, say that page carries no notes and read the reference page when the question needs it.
+To forbid the website fallback (the user wants the installed documentation only), pass `source="local"` to `get_ai_notes` and `get_page`.
 Results carry `docs_version` (the version of the documentation read; `null` means unknown): give it when the user asks which version of the documentation you read or a statement is from; `server_info` also has `docs_versions` per product. `build_id` only identifies the server code for a bug report.
 The first content block of a result is JSON; further blocks are the page or note text. Ignore JSON keys you do not know; the texts in `hint` and `notices` are for people, do not parse them.
 A note that reads unclear or odd is checked against the reference page it belongs to (`get_page`) before you rely on it.
@@ -64,11 +65,11 @@ Read the documentation directly from the installed (local) documentation with th
 - `server_info` fails, or its `api_version` has another major version (an older or a newer server),
 - a later call fails with an error starting `INVALID_ARGUMENT: unknown argument` or with an unknown tool (the install is older than this skill).
 
-Say so once, with the reason, and read directly. Do not use any result of the server you rejected (not its `docs_version` either). The advice depends on the cause:
+Say so once, with the reason, in one line before the answer, and read directly. Do not use any result of the server you rejected (not its `docs_version` either). The advice depends on the cause:
 
 - not registered or not available: reading the installed documentation directly; offer to register the server (`INSTALLATION.md`);
 - the server is older than this skill (an unknown argument or tool, or `server_info` fails): suggest updating the Aspherix installation (`aspherix -reinstall`) so the server and the documentation are current;
-- the server has a newer API major than `1`: suggest updating this skill (`git pull` in its directory), as the startup check does.
+- the server has a newer API major than `1`: the skill is older than the server; suggest updating it (`git pull` in its directory) when the startup check showed it behind, otherwise say that this skill does not support that server yet.
 Any other tool error (`PAGE_NOT_FOUND`, `SECTION_NOT_FOUND`, `DOCS_SOURCE_UNRESOLVED`) is an answer, not a reason to fall back.
 
 ### Without the documentation server
@@ -84,7 +85,7 @@ Run it with `python3` (not `python3 -I`: the scripts import their siblings) with
 It prints on stderr which documentation it reads and, for a local one, `# Documentation version: <version>`: that is the version to give when the user asks.
 `scripts/fetch_section.py` appends the notes of the page it reads, so a page read through it brings its notes along.
 The script resolves the documentation like the other scripts (`--docs online|<path>`, exit code 3 = ask the user, see `references/CFDEM_DOC_SEARCH.md`); without page names it needs a local documentation directory (`online` has no page list).
-If it reports `AI_NOTES_NOT_FOUND`, the install predates the notes: tell the user, and fall back to the reference pages below.
+A request for several pages prints only the pages that have notes. If it reports `AI_NOTES_NOT_FOUND` for all of them, the install predates the notes or the pages carry none: tell the user, and fall back to the reference pages below.
 
 **Before running, compiling or inspecting anything, make sure the CFDEM environment is loaded**: `echo $CFDEM_PROJECT_DIR`; if empty, `source <install>/etc/bashrc` (`etc/zshrc` on zsh) of the CFDEMcoupling install.
 `aspherix` missing from `PATH` usually means the environment is not loaded, not that Aspherix is missing; the notes are found via `$CFDEM_ASX_EXEC` once it is.
