@@ -25,7 +25,7 @@ Which documentation is read: the documentation the server was shipped with (the 
 If that is missing or lacks the page, the server falls back to the website and says so in a `notice`; on `get_page` and `get_ai_notes` pass `source="local"` to forbid that, or `source="online"` for the website only (`search` and `list_pages` read the local documentation only).
 The server started with `--docs <path>` reads only that directory; a source named by the user or in the project's `CLAUDE.md` counts as explicit, so ask the user to register the server that way (`INSTALLATION.md`).
 A page the licence withholds is a placeholder page (the `not-found` section), not an error; a page that is in no source is an error starting with `PAGE_NOT_FOUND`.
-`DOCS_SOURCE_UNRESOLVED` (no local documentation and no fallback): ask the user whether to use the **online docs**, pointing out that they show the latest release, or to register the server with a local documentation directory.
+`DOCS_SOURCE_UNRESOLVED` (no local documentation and no fallback): follow "When the server cannot be used" in `SKILL.md`. If the user has to decide, ask whether to use the **online docs**, pointing out that they show the latest release (leave that option out when the user wants the installed documentation only), or to register the server with a local documentation directory.
 
 The sections "Finding the right page" and "Page structure" below apply unchanged; the fetch strategies below are for the case without the server, or when it does not match (`SKILL.md`).
 

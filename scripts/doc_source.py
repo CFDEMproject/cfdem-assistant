@@ -89,10 +89,12 @@ def page_not_found(product, page, exc):
 def local_version(base):
     """VERSION of a local documentation folder (documentation_options.js), or None."""
     try:
-        text = (Path(base) / "_static" / "documentation_options.js").read_text(errors="replace")
+        text = (Path(base) / "_static" / "documentation_options.js").read_text(
+            encoding="utf-8", errors="replace"
+        )
     except OSError:
         return None
-    found = re.search(r"VERSION:\s*'([\w.+-]{1,64})'", text)
+    found = re.search(r"""VERSION:\s*['"]([\w.+-]{1,64})['"]""", text)
     return found.group(1) if found else None
 
 
@@ -104,7 +106,7 @@ def read(product, page, choice=None, binary=False):
         print(f"# Using {label}", file=sys.stderr)
         if local:
             print(f"# Documentation version: {local_version(base) or 'unknown'}", file=sys.stderr)
-        if not local:
+        else:
             print("# NOTE: the online docs show the latest release and may differ from the installed "
                   "Aspherix/CFDEM version (commands, options, defaults, licence-enabled features); "
                   "verify version-sensitive details.", file=sys.stderr)
