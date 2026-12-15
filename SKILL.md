@@ -21,7 +21,7 @@ Run this from that directory, not the case/working directory you'll build the si
 ```
 git fetch --quiet && git status -uno
 ```
-If it's not a git repository (e.g. it was copied rather than cloned), skip this check silently — don't error or warn about it.
+If it's not a git repository (e.g. it was copied rather than cloned), or the fetch fails (no remote, offline), skip this check silently — don't error or warn about it. Say nothing when it is up to date.
 If it reports being behind, tell the user how many commits and offer to pull — don't pull automatically, since it could change this skill's own instructions mid-session.
 
 # Resources
@@ -37,10 +37,10 @@ Plain HTML-to-text readers and fetch tools drop comments, so read them with the 
 
 The documentation server (`asx-docs`, shipped in the installed documentation, see `INSTALLATION.md`) gives the tools `get_ai_notes`, `get_page`, `search`, `list_pages` and `server_info`.
 In Claude Code they are named `mcp__asx-docs__<tool>` when the server is registered under that name.
-Use the server only when it matches this skill (see "When the server cannot be used" below); otherwise use the script.
+Before the first documentation tool call `server_info` (the startup check above is independent of it) and use the server only when it matches this skill ("When the server cannot be used" below); otherwise use the script.
 
 ```
-get_ai_notes                          # the notes of all pages (start here)
+get_ai_notes                          # the notes of all pages (start here, after server_info)
 get_ai_notes  pages=["cfdemSimulate"] # the notes of the named pages, .html optional
 ```
 
@@ -51,8 +51,9 @@ When a result carries a `notice` or `notices` (the website was used because the 
 An error starting with `DOCS_SOURCE_UNRESOLVED` means the server cannot find the installed documentation (the solver unpacks it with `aspherix -reinstall`); ask the user as described in `references/CFDEM_DOC_SEARCH.md`.
 Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
 If `get_ai_notes` returns no notes, the install predates them: tell the user, and fall back to the reference pages below.
-Results carry `docs_version` (the version of the documentation read; `null` means unknown): mention it when the user asks which version a statement is from.
-Read the first block of a result as JSON and ignore keys you do not know; the texts in `hint` and `notices` are for people, do not parse them.
+Results carry `docs_version` (the version of the documentation read; `null` means unknown): give it when the user asks which version of the documentation you read or a statement is from; `server_info` also has `docs_versions` per product. `build_id` only identifies the server code for a bug report.
+The first content block of a result is JSON; further blocks are the page or note text. Ignore JSON keys you do not know; the texts in `hint` and `notices` are for people, do not parse them.
+A note that reads unclear or odd is checked against the reference page it belongs to (`get_page`) before you rely on it.
 
 ### When the server cannot be used
 
@@ -63,7 +64,11 @@ Read the documentation directly from the installed (local) documentation with th
 - `server_info` fails, or its `api_version` has another major version (an older or a newer server),
 - a later call fails with an error starting `INVALID_ARGUMENT: unknown argument` or with an unknown tool (the install is older than this skill).
 
-Say so once ("the documentation server is not available or does not match this skill; reading the installed documentation directly") and suggest updating the Aspherix installation (`aspherix -reinstall`) so the server and the documentation are current.
+Say so once, with the reason, and read directly. Do not use any result of the server you rejected (not its `docs_version` either). The advice depends on the cause:
+
+- not registered or not available: reading the installed documentation directly; offer to register the server (`INSTALLATION.md`);
+- the server is older than this skill (an unknown argument or tool, or `server_info` fails): suggest updating the Aspherix installation (`aspherix -reinstall`) so the server and the documentation are current;
+- the server has a newer API major than `1`: suggest updating this skill (`git pull` in its directory), as the startup check does.
 Any other tool error (`PAGE_NOT_FOUND`, `SECTION_NOT_FOUND`, `DOCS_SOURCE_UNRESOLVED`) is an answer, not a reason to fall back.
 
 ### Without the documentation server
@@ -75,7 +80,8 @@ scripts/ai_notes.py                  # the notes of all pages (start here)
 scripts/ai_notes.py cfdemSimulate    # the notes of the named pages, .html optional
 ```
 
-Run it without arguments once before touching any case, as above.
+Run it with `python3` (not `python3 -I`: the scripts import their siblings) without arguments once before touching any case, as above.
+It prints on stderr which documentation it reads and, for a local one, `# Documentation version: <version>`: that is the version to give when the user asks.
 `scripts/fetch_section.py` appends the notes of the page it reads, so a page read through it brings its notes along.
 The script resolves the documentation like the other scripts (`--docs online|<path>`, exit code 3 = ask the user, see `references/CFDEM_DOC_SEARCH.md`); without page names it needs a local documentation directory (`online` has no page list).
 If it reports `AI_NOTES_NOT_FOUND`, the install predates the notes: tell the user, and fall back to the reference pages below.
