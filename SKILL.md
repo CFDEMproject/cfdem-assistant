@@ -47,7 +47,7 @@ get_ai_notes  pages=["cfdemSimulate"] # the notes of the named pages, .html opti
 Call `get_ai_notes` without arguments once before touching any case: the first block (`Section_gettingStarted`) holds the rules every case must follow, the others are keyed by the page they belong to.
 `get_page` appends the notes of the page it reads, so a page read through it brings its notes along.
 Every result says where it comes from (`source`: `local` is the installed documentation, `online` is the website).
-When a result carries a `notice` or `notices` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version.
+When a result has `source` `online` and a `notice` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version. Other `notices` (for example that the products have different documentation versions) are passed on as they are.
 An error starting with `DOCS_SOURCE_UNRESOLVED` means the server process cannot find the installed documentation (the solver unpacks it with `aspherix -reinstall`); it may lack the CFDEM environment of your shell, so see "When the server cannot be used".
 Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
 If `get_ai_notes` returns no notes for any page, the install predates them: tell the user, and fall back to the reference pages below. If only a page you named has none, say that page carries no notes and read the reference page when the question needs it.
@@ -61,24 +61,24 @@ A note that reads unclear or odd is checked against the reference page it belong
 Call `server_info` once per session before the first other tool. Use the server when it answers and its `api_version` starts with `1.` (this skill works with every `1.x`).
 Read the documentation directly from the installed (local) documentation with the scripts instead, as described under "Without the documentation server", when:
 
-- the `asx-docs` tools are not available (not registered, or registered under another name),
-- `server_info` fails, or its `api_version` has another major version (an older or a newer server),
-- a later call fails with an error starting `INVALID_ARGUMENT: unknown argument` or with an unknown tool (the install is older than this skill),
+- the `asx-docs` tools are not available (not registered; tools that are only deferred are loaded first, with ToolSearch where the tool list needs it; the same tools under another server name are fine to use),
+- `server_info` fails (also: the tool does not exist, the answer is not JSON, or `api_version` is missing or not a string starting `<major>.`), or its `api_version` has another major version than `1` (an older or a newer server; `10.0` is not `1.x`),
+- a later call fails with an error starting `INVALID_ARGUMENT: unknown argument` for an argument this skill documents, or with an unknown tool (the install is older than this skill). Check the spelling of the argument name first: a misspelled name is your error, correct it and call again. If a tool is missing, read directly for that need only,
 - a call fails with `INTERNAL_ERROR` (a bug of the server), or the server does not answer (it crashed, timed out or closed the connection),
-- a call fails with `DOCS_SOURCE_UNRESOLVED`: the server process may lack the CFDEM environment of your shell, so try the script once; only if that cannot find the documentation either, ask the user as described in `references/CFDEM_DOC_SEARCH.md`.
+- a call fails with `DOCS_SOURCE_UNRESOLVED`: the server process may lack the CFDEM environment of your shell. Make sure the environment is loaded in your shell (see below) and try the script once; only if that cannot find the documentation either, ask the user as described in `references/CFDEM_DOC_SEARCH.md` (without the online option when the user wants the installed documentation only).
 
 Say so once, with the reason, in one line before the answer, and read directly. Do not use any result of the server you rejected (not its `docs_version` either). The advice depends on the cause:
 
 - not registered or not available: reading the installed documentation directly; offer to register the server (`INSTALLATION.md`);
 - the server is older than this skill (an unknown argument or tool, or `server_info` fails): suggest updating the Aspherix installation (`aspherix -reinstall`) so the server and the documentation are current;
-- `INTERNAL_ERROR` or no answer: mention the error text, so the user can report it with the `build_id` from `server_info`;
+- `INTERNAL_ERROR` or no answer: mention the error text, so the user can report it with the `build_id` from `server_info` (`null` when it runs from a checkout); results you already received stay valid, and you read directly for the rest of the session;
 - the server has a newer API major than `1`: the skill is older than the server; suggest updating it (`git pull` in its directory) when the startup check showed it behind, otherwise say that this skill does not support that server yet.
 
 These errors are answers, not reasons to fall back, because the script would read the same files or the same website:
 
-- `PAGE_NOT_FOUND`, `SECTION_NOT_FOUND`: tell the user.
+- `PAGE_NOT_FOUND`, `SECTION_NOT_FOUND`: tell the user. A successful `get_page` can carry `sections_not_found` and `get_ai_notes` `missing_pages`: tell the user which section or page does not exist (a typo, or a page newer than the install). A licence placeholder page is not an error either (see above).
 - `ONLINE_UNAVAILABLE`: the website cannot be read; tell the user.
-- `ONLINE_DISABLED`: the user registered the server without the website (`--no-online`). Do not work around it with `--docs online` of the scripts; tell the user.
+- `ONLINE_DISABLED`: the user registered the server without the website (`--no-online`). Do not work around it with `--docs online` of the scripts or with a web fetch; tell the user.
 - `INVALID_ARGUMENT` other than an unknown argument: your call was wrong; correct it and call again. Fall back only if the same error repeats.
 
 ### Without the documentation server
