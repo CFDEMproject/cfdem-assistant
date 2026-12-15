@@ -12,7 +12,7 @@ In Claude Code the tools are named `mcp__asx-docs__<tool>` when the server is re
 |---|---|---|
 | Which documentation is used, why a page cannot be read | `server_info` | the `# Using ...` line on stderr |
 | Find a page by keyword | `search query="..." product="coupling"` | `scripts/doc_index.py <filter>` (the inventory has no keyword index; `search` matches words in the page text, title hits first) |
-| List the pages of a product | `list_pages product="coupling"` | `scripts/doc_index.py` |
+| List the pages of a product (the only argument is `product`; filter the list yourself) | `list_pages product="coupling"` | `scripts/doc_index.py` |
 | Section ids of a page | `get_page product="coupling" page="cfdemSimulate" list_sections=true` | `scripts/fetch_section.py <url> --list` |
 | One or more sections | `get_page product="coupling" page="cfdemSimulate" sections=["syntax"]` | `scripts/fetch_section.py <url> <id>` |
 | A whole page | `get_page product="coupling" page="cfdemSimulate"` | `scripts/fetch_section.py` for every id |
