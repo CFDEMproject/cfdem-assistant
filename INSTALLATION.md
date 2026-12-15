@@ -92,6 +92,7 @@ It finds the documentation next to itself, so no further settings are needed.
 To read another documentation directory (for example a developer build with `<product>/` below it), add `--docs <dir>` after the path; the server then reads only that directory.
 To forbid the fallback to the website, add `--no-online`.
 Start a new session after registering; the skill's tools appear as `mcp__asx-docs__<tool>`.
+The server and the documentation are updated together with the installation, the skill separately. The skill uses the server while its `api_version` is `1.x`; with an older or newer server, or none, it reads the installed documentation directly with its scripts.
 
 ## Using alongside Aspherix Assistant
 

@@ -37,7 +37,7 @@ Plain HTML-to-text readers and fetch tools drop comments, so read them with the 
 
 The documentation server (`asx-docs`, shipped in the installed documentation, see `INSTALLATION.md`) gives the tools `get_ai_notes`, `get_page`, `search`, `list_pages` and `server_info`.
 In Claude Code they are named `mcp__asx-docs__<tool>` when the server is registered under that name.
-Check that they are available before using the scripts below.
+Use the server only when it matches this skill (see "When the server cannot be used" below); otherwise use the script.
 
 ```
 get_ai_notes                          # the notes of all pages (start here)
@@ -47,10 +47,24 @@ get_ai_notes  pages=["cfdemSimulate"] # the notes of the named pages, .html opti
 Call `get_ai_notes` without arguments once before touching any case: the first block (`Section_gettingStarted`) holds the rules every case must follow, the others are keyed by the page they belong to.
 `get_page` appends the notes of the page it reads, so a page read through it brings its notes along.
 Every result says where it comes from (`source`: `local` is the installed documentation, `online` is the website).
-When a result carries a `notice` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version.
+When a result carries a `notice` or `notices` (the website was used because the installed documentation has no such page or no documentation at all), tell the user: the website shows the latest release, which may differ from the installed version.
 An error starting with `DOCS_SOURCE_UNRESOLVED` means the server cannot find the installed documentation (the solver unpacks it with `aspherix -reinstall`); ask the user as described in `references/CFDEM_DOC_SEARCH.md`.
 Pages not enabled by the licence are replaced by a placeholder in the installed documentation and carry no notes: that is normal.
 If `get_ai_notes` returns no notes, the install predates them: tell the user, and fall back to the reference pages below.
+Results carry `docs_version` (the version of the documentation read; `null` means unknown): mention it when the user asks which version a statement is from.
+Read the first block of a result as JSON and ignore keys you do not know; the texts in `hint` and `notices` are for people, do not parse them.
+
+### When the server cannot be used
+
+Call `server_info` once per session before the first other tool. Use the server when it answers and its `api_version` starts with `1.` (this skill works with every `1.x`).
+Read the documentation directly from the installed (local) documentation with the scripts instead, as described under "Without the documentation server", when:
+
+- the `asx-docs` tools are not available (not registered, or registered under another name),
+- `server_info` fails, or its `api_version` has another major version (an older or a newer server),
+- a later call fails with an error starting `INVALID_ARGUMENT: unknown argument` or with an unknown tool (the install is older than this skill).
+
+Say so once ("the documentation server is not available or does not match this skill; reading the installed documentation directly") and suggest updating the Aspherix installation (`aspherix -reinstall`) so the server and the documentation are current.
+Any other tool error (`PAGE_NOT_FOUND`, `SECTION_NOT_FOUND`, `DOCS_SOURCE_UNRESOLVED`) is an answer, not a reason to fall back.
 
 ### Without the documentation server
 

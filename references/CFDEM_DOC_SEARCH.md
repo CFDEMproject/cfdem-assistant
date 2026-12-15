@@ -5,7 +5,7 @@ The search strategy below mirrors Aspherix Assistant's own `DOC_SEARCH.md` exact
 
 ## With the documentation server
 
-When the documentation server (`asx-docs`, see `INSTALLATION.md`) is available, use its tools instead of the scripts; they read the same pages and say in every result which source was used.
+When the documentation server (`asx-docs`, see `INSTALLATION.md`) is available and matches this skill (`server_info` answers with an `api_version` `1.x`; otherwise see "When the server cannot be used" in `SKILL.md`), use its tools instead of the scripts; they read the same pages and say in every result which source was used.
 In Claude Code the tools are named `mcp__asx-docs__<tool>` when the server is registered under that name.
 
 | Task | Tool | Script it replaces |
@@ -27,7 +27,7 @@ The server started with `--docs <path>` reads only that directory; a source name
 A page the licence withholds is a placeholder page (the `not-found` section), not an error; a page that is in no source is an error starting with `PAGE_NOT_FOUND`.
 `DOCS_SOURCE_UNRESOLVED` (no local documentation and no fallback): ask the user whether to use the **online docs**, pointing out that they show the latest release, or to register the server with a local documentation directory.
 
-The sections "Finding the right page" and "Page structure" below apply unchanged; the fetch strategies below are for the case without the server.
+The sections "Finding the right page" and "Page structure" below apply unchanged; the fetch strategies below are for the case without the server, or when it does not match (`SKILL.md`).
 
 ## Which documentation to read (scripts)
 
