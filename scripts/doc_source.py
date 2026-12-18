@@ -17,6 +17,7 @@ access. Scripts cannot prompt: the calling agent asks the user and re-runs with 
 Products: solver, coupling, calibration, gui, main.
 """
 import os
+import re
 import shutil
 import sys
 import urllib.request
@@ -78,13 +79,34 @@ def resolve(product, choice=None):
     sys.exit(EXIT_UNRESOLVED)
 
 
+def page_not_found(product, page, exc):
+    """One message for a page that could not be read, shared by all scripts."""
+    reason = "no such file" if isinstance(exc, FileNotFoundError) else str(exc)
+    return (f"PAGE_NOT_FOUND: {product}/{page} ({reason}). A typo, a page newer than the installed "
+            "version, or a page not enabled by the licence.")
+
+
+def local_version(base):
+    """VERSION of a local documentation folder (documentation_options.js), or None."""
+    try:
+        text = (Path(base) / "_static" / "documentation_options.js").read_text(
+            encoding="utf-8", errors="replace"
+        )
+    except OSError:
+        return None
+    found = re.search(r"""VERSION:\s*['"]([\w.+-]{1,64})['"]""", text)
+    return found.group(1) if found else None
+
+
 def read(product, page, choice=None, binary=False):
     """Read `page` of `product` docs. Returns (data, label). Raises OSError if the page is missing."""
     base, label, local = resolve(product, choice)
     if label not in _announced:
         _announced.add(label)
         print(f"# Using {label}", file=sys.stderr)
-        if not local:
+        if local:
+            print(f"# Documentation version: {local_version(base) or 'unknown'}", file=sys.stderr)
+        else:
             print("# NOTE: the online docs show the latest release and may differ from the installed "
                   "Aspherix/CFDEM version (commands, options, defaults, licence-enabled features); "
                   "verify version-sensitive details.", file=sys.stderr)

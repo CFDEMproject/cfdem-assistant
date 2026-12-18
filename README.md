@@ -13,15 +13,14 @@ See [`INSTALLATION.md`](INSTALLATION.md) for exact per-tool install paths and me
 ## What's in here
 
 - `SKILL.md` — the skill definition: context, links to the public CFDEM coupling [docs](https://doc.aspherix-dem.com/coupling/), and pointers into `references/`.
-- `references/RULES.md` — the single source of truth for rules every CFDEM-coupled case must follow.
+- The documentation server (`asx-docs`, an MCP server shipped with the installed documentation, see `INSTALLATION.md`) is the preferred way to read the documentation and the notes: tools `get_ai_notes`, `get_page`, `search`, `list_pages`, `server_info`.
+  The scripts below stay as the fallback for installs without it.
+- `scripts/ai_notes.py` — prints the CFDEM notes (rules, environment, solvers, `couplingProperties`, model keywords, `cfdemSimulate`, coupling strategies).
+  The notes are *not* in this repo: they live in the CFDEMcoupling repository as `ai-note` blocks in the reference pages (HTML comments in the built page, not rendered) and ship with the installed documentation, so they are versioned with the code they describe.
 - `references/OPENFOAM.md` — a short, deliberately thin list of links to official OpenFOAM 10 documentation.
-- `references/SOLVERS.md` — the available `cfdemSolver*` binaries, what each is for, and which are gated behind licensing.
-- `references/CFDEM_DOC_SEARCH.md` — how to search and fetch the right page from the public CFDEM coupling documentation.
-- `references/CFDEM_ENVIRONMENT.md` — loading the CFDEM environment (`bashrc`/`zshrc`), and its environment variables and aliases.
-- `references/commands/<name>.md` — per-command guidance (styles, syntax, examples, preferred usage) for OpenFOAM utilities (`checkMesh`, `foamDictionary`, …) and CFDEM's own utilities (`cfdemSimulate`, …), one file per command.
-- `references/dictionaries/<name>.md` — per-dictionary reference for a CFDEM coupling dictionary (e.g. `couplingProperties`), one file per dictionary.
-- `references/models/<name>.md` — per-model-family reference (e.g. `forceModels`, `voidFractionModels`, `smoothingModels`).
-- `references/strategies/STRATEGIES.md` — short problem-solving strategies for building and debugging coupled cases; larger ones get their own `references/strategies/<name>.md` file.
+- `references/CFDEM_DOC_SEARCH.md` — how to search and fetch the right page from the CFDEM coupling documentation.
+- `references/commands/<name>.md` — per-command guidance for OpenFOAM utilities (`checkMesh`, `foamDictionary`, …), one file per command.
+- `references/strategies/STRATEGIES.md` — version-independent problem-solving strategies; larger ones get their own `references/strategies/<name>.md` file.
 - `scripts/doc_source.py` — resolves the docs source: the documentation of the installed Aspherix (via the `aspherix` binary) by default, `--docs online|<path>` or `$ASPHERIX_DOC_BASE` to override, exit code 3 when it can't be resolved. Shared by the two scripts below; keep in sync with Aspherix Assistant's copy.
 - `scripts/doc_index.py` — reads and decompresses the docs' `objects.inv`, optionally filtered by keyword; used by `CFDEM_DOC_SEARCH.md`.
 - `scripts/fetch_section.py` — reads a docs page and extracts one or more `<section id="...">` blocks verbatim, no model involved; used by `CFDEM_DOC_SEARCH.md`.
