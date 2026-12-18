@@ -23,11 +23,17 @@ from doc_source import page_not_found, read, resolve, split_docs_arg
 
 NOTE_RE = re.compile(r"<!-- AI-NOTE\n(.*?)\n-->", re.S)
 FIRST = ["Section_gettingStarted"]  # general rules, listed first
+# the ai-note directive writes every "--" as "- -" (a double dash would end the comment)
+ESCAPED_DASHES_RE = re.compile(r"- (?=-)")
 
 
 def page_notes(html):
-    """Return the texts of all AI-NOTE comments in an html page."""
-    return [m.strip() for m in NOTE_RE.findall(html)]
+    """Return the texts of all AI-NOTE comments in an html page.
+
+    The escaped dashes are turned back, so a note about `--docs` reads as written (the
+    server does the same). A "- -" the author wrote on purpose becomes "--" as well.
+    """
+    return [ESCAPED_DASHES_RE.sub("-", m.strip()) for m in NOTE_RE.findall(html)]
 
 
 def main():
